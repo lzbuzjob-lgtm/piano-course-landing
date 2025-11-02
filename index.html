@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Онлайн-курс игры на фортепиано</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <style>
+        :root {
+            --primary-color: #0d6efd;
+            --secondary-color: #6c757d;
+            --success-color: #198754;
+            --danger-color: #dc3545;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        
+        /* Hero Section */
+        .hero-section {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 25%, #0f3460 50%, #533483 75%, #8b4789 100%);
+            color: white;
+            padding: 100px 0;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                linear-gradient(90deg, transparent 0%, transparent 10%, rgba(255,255,255,0.03) 10%, rgba(255,255,255,0.03) 13%, transparent 13%, transparent 23%, rgba(255,255,255,0.03) 23%, rgba(255,255,255,0.03) 26%, transparent 26%, transparent 36%, rgba(255,255,255,0.03) 36%, rgba(255,255,255,0.03) 39%, transparent 39%, transparent 49%, rgba(255,255,255,0.03) 49%, rgba(255,255,255,0.03) 52%, transparent 52%, transparent 62%, rgba(255,255,255,0.03) 62%, rgba(255,255,255,0.03) 65%, transparent 65%, transparent 75%, rgba(255,255,255,0.03) 75%, rgba(255,255,255,0.03) 78%, transparent 78%, transparent 88%, rgba(255,255,255,0.03) 88%, rgba(255,255,255,0.03) 91%, transparent 91%);
+            opacity: 0.4;
+        }
+        
+        .hero-section .container {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .hero-section h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+        }
+        
+        .hero-section p {
+            font-size: 1.25rem;
+            margin-bottom: 2rem;
+        }
+        
+        /* Course Features */
+        .feature-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            height: 100%;
+            border: none;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+        }
+        
+        .feature-icon {
+            font-size: 3rem;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+        
+        /* Forms */
+        .form-section {
+            background-color: #f8f9fa;
+            padding: 60px 0;
+        }
+        
+        .form-container {
+            background: white;
+            border-radius: 10px;
+            padding: 2.5rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+        }
+        
+        .password-toggle {
+            cursor: pointer;
+            position: absolute;
+            right: 10px;
+            top: 38px;
+            color: var(--secondary-color);
+        }
+        
+        .btn-primary {
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+        }
+        
+        .btn-loading {
+            position: relative;
+        }
+        
+        .btn-loading .spinner-border {
+            width: 1rem;
+            height: 1rem;
+            margin-right: 0.5rem;
+        }
+        
+        /* Footer */
+        footer {
+            background-color: #212529;
+            color: white;
+            padding: 60px 0 30px;
+        }
+        
+        footer a {
+            color: #adb5bd;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        
+        footer a:hover {
+            color: white;
+        }
+        
+        /* Validation Styles */
+        .is-valid {
+            border-color: var(--success-color) !important;
+        }
+        
+        .is-invalid {
+            border-color: var(--danger-color) !important;
+        }
+        
+        .feedback-icon {
+            position: absolute;
+            right: 35px;
+            top: 38px;
+            display: none;
+        }
+        
+        .feedback-icon.show {
+            display: block;
+        }
+        
+        /* Time Slots */
+        .time-slot {
+            cursor: pointer;
+            padding: 0.75rem;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            text-align: center;
+            transition: all 0.3s;
+            margin-bottom: 0.5rem;
+        }
+        
+        .time-slot:hover {
+            border-color: var(--primary-color);
+            background-color: #f8f9fa;
+        }
+        
+        .time-slot.selected {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        
+        .time-slot.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background-color: #e9ecef;
+        }
+        
+        /* Success Message */
+        .success-message {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+        
+        .success-message.show {
+            display: block;
+        }
+        
+        .success-icon {
+            font-size: 4rem;
+            color: var(--success-color);
+            margin-bottom: 1rem;
+        }
+        
+        /* Navbar */
+        .navbar {
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        /* Program Section */
+        .program-item {
+            padding: 1.5rem;
+            border-left: 4px solid var(--primary-color);
+            background-color: #f8f9fa;
+            margin-bottom: 1rem;
+            border-radius: 0 8px 8px 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white sticky-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="#home">
+                <i class="bi bi-music-note-beamed"></i> Piano Academy
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#about">О курсе</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#program">Программа</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#register">Регистрация</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#login">Вход</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#contact">Контакты</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero-section">
+        <div class="container">
+            <h1>Онлайн-курс игры на фортепиано</h1>
+            <p class="lead">Научитесь играть любимые мелодии за 8 недель с нуля</p>
+            <a href="#register" class="btn btn-light btn-lg px-5">Записаться на курс</a>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-5">
+        <div class="container">
+            <div class="row text-center mb-5">
+                <div class="col-lg-8 mx-auto">
+                    <h2 class="mb-4">Почему выбирают наш курс?</h2>
+                    <p class="lead text-muted">Практический подход к обучению с реальными проектами и поддержкой менторов</p>
+                </div>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="card feature-card">
+                        <div class="card-body text-center">
+                            <i class="bi bi-person-video3 feature-icon"></i>
+                            <h4>Профессиональные педагоги</h4>
+                            <p class="text-muted">Преподаватели с консерваторским образованием и опытом концертной деятельности</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card feature-card">
+                        <div class="card-body text-center">
+                            <i class="bi bi-music-note-list feature-icon"></i>
+                            <h4>Разнообразный репертуар</h4>
+                            <p class="text-muted">Научитесь играть классику, джаз, поп-музыку и саундтреки</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card feature-card">
+                        <div class="card-body text-center">
+                            <i class="bi bi-award feature-icon"></i>
+                            <h4>Сертификат</h4>
+                            <p class="text-muted">Получите официальный сертификат о прохождении курса фортепиано</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Program Section -->
+    <section id="program" class="py-5 bg-light">
+        <div class="container">
+            <h2 class="text-center mb-5">Программа курса</h2>
+            <div class="row">
+                <div class="col-lg-8 mx-auto">
+                    <div class="program-item">
+                        <h5><i class="bi bi-check-circle-fill text-primary me-2"></i>Модуль 1: Основы нотной грамоты и постановка рук</h5>
+                        <p class="text-muted mb-0">2 недели • Ноты, ритм, правильная посадка за инструментом</p>
+                    </div>
+                    <div class="program-item">
+                        <h5><i class="bi bi-check-circle-fill text-primary me-2"></i>Модуль 2: Простые мелодии и аккорды</h5>
+                        <p class="text-muted mb-0">2 недели • Игра двумя руками, базовые аккорды, упражнения</p>
+                    </div>
+                    <div class="program-item">
+                        <h5><i class="bi bi-check-circle-fill text-primary me-2"></i>Модуль 3: Классические произведения</h5>
+                        <p class="text-muted mb-0">2 недели • Произведения Баха, Моцарта, Бетховена для начинающих</p>
+                    </div>
+                    <div class="program-item">
+                        <h5><i class="bi bi-check-circle-fill text-primary me-2"></i>Модуль 4: Импровизация и итоговый концерт</h5>
+                        <p class="text-muted mb-0">2 недели • Основы джаза, подбор по слуху, выпускное выступление</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Registration Section -->
+    <section id="register" class="form-section">
+        <div class="container">
+            <h2 class="text-center mb-5">Записаться на курс</h2>
+            <div class="form-container">
+                <form id="registerForm" novalidate>
+                    <!-- Surname -->
+                    <div class="mb-3 position-relative">
+                        <label for="regSurname" class="form-label">Фамилия *</label>
+                        <input type="text" class="form-control" id="regSurname" required>
+                        <i class="bi bi-check-circle-fill text-success feedback-icon" id="surnameValid"></i>
+                        <i class="bi bi-x-circle-fill text-danger feedback-icon" id="surnameInvalid"></i>
+                        <div class="invalid-feedback">Пожалуйста, введите вашу фамилию</div>
+                        <div class="valid-feedback">Отлично!</div>
+                    </div>
+
+                    <!-- Name -->
+                    <div class="mb-3 position-relative">
+                        <label for="regName" class="form-label">Имя *</label>
+                        <input type="text" class="form-control" id="regName" required>
+                        <i class="bi bi-check-circle-fill text-success feedback-icon" id="nameValid"></i>
+                        <i class="bi bi-x-circle-fill text-danger feedback-icon" id="nameInvalid"></i>
+                        <div class="invalid-feedback">Пожалуйста, введите ваше имя</div>
+                        <div class="valid-feedback">Отлично!</div>
+                    </div>
+
+                    <!-- Email -->
+                    <div class="mb-3 position-relative">
+                        <label for="regEmail" class="form-label">Email *</label>
+                        <input type="email" class="form-control" id="regEmail" required>
+                        <i class="bi bi-check-circle-fill text-success feedback-icon" id="emailValid"></i>
+                        <i class="bi bi-x-circle-fill text-danger feedback-icon" id="emailInvalid"></i>
+                        <div class="invalid-feedback">Введите корректный email</div>
+                        <div class="valid-feedback">Email корректен</div>
+                    </div>
+
+                    <!-- Phone -->
+                    <div class="mb-3 position-relative">
+                        <label for="regPhone" class="form-label">Телефон *</label>
+                        <input type="tel" class="form-control" id="regPhone" placeholder="+7 (999) 123-45-67" required>
+                        <i class="bi bi-check-circle-fill text-success feedback-icon" id="phoneValid"></i>
+                        <i class="bi bi-x-circle-fill text-danger feedback-icon" id="phoneInvalid"></i>
+                        <div class="invalid-feedback">Введите корректный номер телефона</div>
+                        <div class="valid-feedback">Номер корректен</div>
+                    </div>
+
+                    <!-- Time Selection -->
+                    <div class="mb-3">
+                        <label class="form-label">Удобное время занятий * <small class="text-muted">(можно выбрать несколько)</small></label>
+                        
+                        <!-- Weekdays -->
+                        <div class="mb-3">
+                            <h6 class="text-muted mb-2">Будние дни</h6>
+                            <div class="row g-2">
+                                <div class="col-4">
+                                    <div class="time-slot" data-time="weekday-morning">
+                                        <i class="bi bi-sunrise"></i><br>
+                                        <strong>Утро</strong><br>
+                                        <small>09:00 - 12:00</small>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="time-slot" data-time="weekday-afternoon">
+                                        <i class="bi bi-sun"></i><br>
+                                        <strong>День</strong><br>
+                                        <small>14:00 - 17:00</small>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="time-slot" data-time="weekday-evening">
+                                        <i class="bi bi-moon-stars"></i><br>
+                                        <strong>Вечер</strong><br>
+                                        <small>18:00 - 21:00</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Weekends -->
+                        <div class="mb-2">
+                            <h6 class="text-muted mb-2">Выходные дни</h6>
+                            <div class="row g-2">
+                                <div class="col-4">
+                                    <div class="time-slot" data-time="weekend-morning">
+                                        <i class="bi bi-sunrise"></i><br>
+                                        <strong>Утро</strong><br>
+                                        <small>10:00 - 13:00</small>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="time-slot" data-time="weekend-afternoon">
+                                        <i class="bi bi-sun"></i><br>
+                                        <strong>День</strong><br>
+                                        <small>14:00 - 17:00</small>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="time-slot" data-time="weekend-evening">
+                                        <i class="bi bi-moon-stars"></i><br>
+                                        <strong>Вечер</strong><br>
+                                        <small>18:00 - 21:00</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <input type="hidden" id="selectedTime" required>
+                        <div class="text-danger small mt-2" id="timeError" style="display: none;">Выберите удобное время</div>
+                        <div class="text-success small mt-2" id="timeSuccess" style="display: none;">Отлично! Вы выбрали удобное время занятий</div>
+                    </div>
+
+                    <!-- Agreement -->
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="regAgree" required>
+                        <label class="form-check-label" for="regAgree">
+                            Согласен с <a href="#" class="text-decoration-none">условиями обработки данных</a>
+                        </label>
+                        <div class="invalid-feedback">Необходимо согласие с условиями</div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" class="btn btn-primary w-100" id="regSubmitBtn">
+                        Отправить заявку
+                    </button>
+                </form>
+
+                <!-- Success Message -->
+                <div class="success-message" id="regSuccess">
+                    <i class="bi bi-check-circle-fill success-icon"></i>
+                    <h4 class="mb-3">Заявка успешно отправлена!</h4>
+                    <p class="text-muted">Мы отправили подтверждение на вашу почту.<br>Номер заявки: <strong>#<span id="regNumber"></span></strong></p>
+                    <p class="mb-3">
+                        <strong>Ваши данные:</strong><br>
+                        <span id="regSummaryName"></span><br>
+                        <span id="regSummaryEmail"></span><br>
+                        <span id="regSummaryPhone"></span><br>
+                        <span id="regSummaryTime"></span>
+                    </p>
+                    <button class="btn btn-outline-primary" onclick="resetRegForm()">Отправить ещё одну заявку</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Login Section -->
+    <section id="login" class="py-5">
+        <div class="container">
+            <h2 class="text-center mb-5">Вход для зарегистрированных</h2>
+            <div class="form-container">
+                <form id="loginForm" novalidate>
+                    <!-- Email -->
+                    <div class="mb-3">
+                        <label for="loginEmail" class="form-label">Email</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                            <input type="email" class="form-control" id="loginEmail" required>
+                        </div>
+                        <div class="invalid-feedback">Введите корректный email</div>
+                    </div>
+
+                    <!-- Password -->
+                    <div class="mb-3 position-relative">
+                        <label for="loginPassword" class="form-label">Пароль</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                            <input type="password" class="form-control" id="loginPassword" required>
+                        </div>
+                        <i class="bi bi-eye password-toggle" id="togglePassword"></i>
+                        <div class="invalid-feedback">Введите пароль</div>
+                    </div>
+
+                    <!-- Remember Me -->
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="rememberMe">
+                        <label class="form-check-label" for="rememberMe">Запомнить меня</label>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" class="btn btn-primary w-100 mb-3" id="loginSubmitBtn">Войти</button>
+
+                    <!-- Forgot Password -->
+                    <div class="text-center">
+                        <a href="#" class="text-decoration-none" data-bs-toggle="modal" data-bs-target="#forgotPasswordModal">Забыли пароль?</a>
+                    </div>
+                </form>
+
+                <!-- Success Message -->
+                <div class="success-message" id="loginSuccess">
+                    <i class="bi bi-check-circle-fill success-icon"></i>
+                    <h4 class="mb-3">Добро пожаловать, <span id="userName"></span>!</h4>
+                    <p class="text-muted">Вы успешно вошли в систему</p>
+                    <button class="btn btn-primary" onclick="window.location.href='#home'">Перейти к курсам</button>
+                    <button class="btn btn-outline-secondary mt-2" onclick="logout()">Выйти</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section (Footer) -->
+    <footer id="contact">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-6 mb-4">
+                    <h4 class="mb-4">Форма обратной связи</h4>
+                    <form id="contactForm" novalidate>
+                        <div class="mb-3">
+                            <label for="contactName" class="form-label">Имя</label>
+                            <input type="text" class="form-control" id="contactName" required>
+                            <div class="invalid-feedback">Введите ваше имя</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="contactEmail" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="contactEmail" required>
+                            <div class="invalid-feedback">Введите корректный email</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="contactSubject" class="form-label">Тема обращения</label>
+                            <select class="form-select" id="contactSubject" required>
+                                <option value="">Выберите тему...</option>
+                                <option value="general">Общий вопрос</option>
+                                <option value="technical">Техническая поддержка</option>
+                                <option value="payment">Вопрос об оплате</option>
+                                <option value="course">Вопрос о курсе</option>
+                            </select>
+                            <div class="invalid-feedback">Выберите тему обращения</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="contactMessage" class="form-label">Сообщение</label>
+                            <textarea class="form-control" id="contactMessage" rows="4" required></textarea>
+                            <div class="text-muted small mt-1">
+                                <span id="charCount">0</span>/500 символов
+                            </div>
+                            <div class="invalid-feedback">Введите сообщение (минимум 10 символов)</div>
+                        </div>
+                        <button type="submit" class="btn btn-light" id="contactSubmitBtn">
+                            <i class="bi bi-send me-2"></i>Отправить сообщение
+                        </button>
+                    </form>
+                </div>
+                <div class="col-lg-6 mb-4">
+                    <h4 class="mb-4">Контактная информация</h4>
+                    <p><i class="bi bi-geo-alt me-2"></i>г. Москва, ул. Первомайская, д. 3</p>
+                    <p><i class="bi bi-telephone me-2"></i>+7 (911) 899-99-67</p>
+                    <p><i class="bi bi-envelope me-2"></i>info@pianoacademy.ru</p>
+                    <div class="mt-4">
+                        <h5>Мы в социальных сетях:</h5>
+                        <a href="#" class="me-3"><i class="bi bi-telegram fs-4"></i></a>
+                        <a href="#" class="me-3"><i class="bi bi-youtube fs-4"></i></a>
+                        <a href="#" class="me-3"><i class="bi bi-instagram fs-4"></i></a>
+                        <a href="#"><i class="bi bi-github fs-4"></i></a>
+                    </div>
+                </div>
+            </div>
+            <hr class="my-4" style="border-color: rgba(255,255,255,0.1)">
+            <div class="text-center">
+                <p class="mb-0">&copy; 2025 Piano Academy. Все права защищены.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Forgot Password Modal -->
+    <div class="modal fade" id="forgotPasswordModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Восстановление пароля</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="forgotPasswordForm" novalidate>
+                        <p class="text-muted">Введите email, указанный при регистрации. Мы отправим вам инструкцию по восстановлению пароля.</p>
+                        <div class="mb-3">
+                            <label for="forgotEmail" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="forgotEmail" required>
+                            <div class="invalid-feedback">Введите корректный email</div>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100" id="forgotSubmitBtn">Восстановить пароль</button>
+                    </form>
+                    <div class="success-message" id="forgotSuccess">
+                        <i class="bi bi-check-circle-fill success-icon"></i>
+                        <h5>Письмо отправлено!</h5>
+                        <p class="text-muted">Проверьте вашу почту и следуйте инструкциям для восстановления пароля.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container position-fixed top-0 end-0 p-3">
+        <div id="successToast" class="toast align-items-center text-white bg-success border-0" role="alert">
+            <div class="d-flex">
+                <div class="toast-body">
+                    <i class="bi bi-check-circle me-2"></i>
+                    <span id="toastMessage"></span>
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // ============================================
+        // РЕГИСТРАЦИЯ НА КУРС
+        // ============================================
+        
+        // Валидация в реальном времени для формы регистрации
+        const regSurname = document.getElementById('regSurname');
+        const regName = document.getElementById('regName');
+        const regEmail = document.getElementById('regEmail');
+        const regPhone = document.getElementById('regPhone');
+        
+        regSurname.addEventListener('input', function() {
+            if (this.value.length >= 2) {
+                this.classList.remove('is-invalid');
+                this.classList.add('is-valid');
+                document.getElementById('surnameValid').classList.add('show');
+                document.getElementById('surnameInvalid').classList.remove('show');
+            } else {
+                this.classList.remove('is-valid');
+                this.classList.add('is-invalid');
+                document.getElementById('surnameValid').classList.remove('show');
+                document.getElementById('surnameInvalid').classList.add('show');
+            }
+        });
+        
+        regName.addEventListener('input', function() {
+            if (this.value.length >= 2) {
+                this.classList.remove('is-invalid');
+                this.classList.add('is-valid');
+                document.getElementById('nameValid').classList.add('show');
+                document.getElementById('nameInvalid').classList.remove('show');
+            } else {
+                this.classList.remove('is-valid');
+                this.classList.add('is-invalid');
+                document.getElementById('nameValid').classList.remove('show');
+                document.getElementById('nameInvalid').classList.add('show');
+            }
+        });
+        
+        regEmail.addEventListener('input', function() {
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (emailPattern.test(this.value)) {
+                this.classList.remove('is-invalid');
+                this.classList.add('is-valid');
+                document.getElementById('emailValid').classList.add('show');
+                document.getElementById('emailInvalid').classList.remove('show');
+            } else {
+                this.classList.remove('is-valid');
+                this.classList.add('is-invalid');
+                document.getElementById('emailValid').classList.remove('show');
+                document.getElementById('emailInvalid').classList.add('show');
+            }
+        });
+        
+        regPhone.addEventListener('input', function() {
+            // Простая маска для телефона
+            let value = this.value.replace(/\D/g, '');
+            if (value.length > 0) {
+                if (value[0] === '8') value = '7' + value.slice(1);
+                if (value[0] !== '7') value = '7' + value;
+            }
+            
+            let formatted = '';
+            if (value.length > 0) formatted = '+' + value.substring(0, 1);
+            if (value.length > 1) formatted += ' (' + value.substring(1, 4);
+            if (value.length > 4) formatted += ') ' + value.substring(4, 7);
+            if (value.length > 7) formatted += '-' + value.substring(7, 9);
+            if (value.length > 9) formatted += '-' + value.substring(9, 11);
+            
+            this.value = formatted;
+            
+            if (value.length === 11) {
+                this.classList.remove('is-invalid');
+                this.classList.add('is-valid');
+                document.getElementById('phoneValid').classList.add('show');
+                document.getElementById('phoneInvalid').classList.remove('show');
+            } else {
+                this.classList.remove('is-valid');
+                this.classList.add('is-invalid');
+                document.getElementById('phoneValid').classList.remove('show');
+                document.getElementById('phoneInvalid').classList.add('show');
+            }
+        });
+        
+        // Выбор времени (множественный выбор)
+        const timeSlots = document.querySelectorAll('.time-slot:not(.disabled)');
+        let selectedTimes = [];
+        
+        timeSlots.forEach(slot => {
+            slot.addEventListener('click', function() {
+                const time = this.dataset.time;
+                
+                if (this.classList.contains('selected')) {
+                    // Убираем выбор
+                    this.classList.remove('selected');
+                    selectedTimes = selectedTimes.filter(t => t !== time);
+                } else {
+                    // Добавляем выбор
+                    this.classList.add('selected');
+                    selectedTimes.push(time);
+                }
+                
+                document.getElementById('selectedTime').value = selectedTimes.join(',');
+                
+                // Показываем зелёное сообщение при выборе, скрываем красное
+                if (selectedTimes.length > 0) {
+                    document.getElementById('timeSuccess').style.display = 'block';
+                    document.getElementById('timeError').style.display = 'none';
+                } else {
+                    document.getElementById('timeSuccess').style.display = 'none';
+                }
+            });
+        });
+        
+        // Отправка формы регистрации
+        const registerForm = document.getElementById('registerForm');
+        registerForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Проверяем выбор времени только при отправке
+            if (selectedTimes.length === 0) {
+                document.getElementById('timeError').style.display = 'block';
+                document.getElementById('timeSuccess').style.display = 'none';
+                return;
+            } else {
+                document.getElementById('timeError').style.display = 'none';
+                document.getElementById('timeSuccess').style.display = 'block';
+            }
+            
+            if (!this.checkValidity()) {
+                e.stopPropagation();
+                this.classList.add('was-validated');
+                return;
+            }
+            
+            // Имитация отправки
+            const submitBtn = document.getElementById('regSubmitBtn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Отправка...';
+            
+            setTimeout(() => {
+                // Получаем данные
+                const surname = regSurname.value;
+                const name = regName.value;
+                const email = regEmail.value;
+                const phone = regPhone.value;
+                const timeLabels = {
+                    'weekday-morning': 'Будние дни, Утро (09:00-12:00)',
+                    'weekday-afternoon': 'Будние дни, День (14:00-17:00)',
+                    'weekday-evening': 'Будние дни, Вечер (18:00-21:00)',
+                    'weekend-morning': 'Выходные дни, Утро (10:00-13:00)',
+                    'weekend-afternoon': 'Выходные дни, День (14:00-17:00)',
+                    'weekend-evening': 'Выходные дни, Вечер (18:00-21:00)'
+                };
+                
+                // Формируем список выбранного времени
+                const selectedTimeLabels = selectedTimes.map(time => timeLabels[time]).join('; ');
+                
+                // Показываем успешное сообщение
+                document.getElementById('regNumber').textContent = Math.floor(10000 + Math.random() * 90000);
+                document.getElementById('regSummaryName').textContent = 'ФИО: ' + surname + ' ' + name;
+                document.getElementById('regSummaryEmail').textContent = 'Email: ' + email;
+                document.getElementById('regSummaryPhone').textContent = 'Телефон: ' + phone;
+                document.getElementById('regSummaryTime').textContent = 'Время: ' + selectedTimeLabels;
+                
+                registerForm.style.display = 'none';
+                document.getElementById('regSuccess').classList.add('show');
+                
+                // Показываем toast уведомление
+                showToast('Заявка успешно отправлена!');
+                
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = 'Отправить заявку';
+            }, 1500);
+        });
+        
+        function resetRegForm() {
+            registerForm.reset();
+            registerForm.classList.remove('was-validated');
+            registerForm.style.display = 'block';
+            document.getElementById('regSuccess').classList.remove('show');
+            timeSlots.forEach(s => s.classList.remove('selected'));
+            selectedTimes = [];
+            document.getElementById('timeSuccess').style.display = 'none';
+            document.querySelectorAll('.is-valid, .is-invalid').forEach(el => {
+                el.classList.remove('is-valid', 'is-invalid');
+            });
+            document.querySelectorAll('.feedback-icon').forEach(el => {
+                el.classList.remove('show');
+            });
+        }
+        
+        // ============================================
+        // АВТОРИЗАЦИЯ
+        // ============================================
+        
+        // Показать/скрыть пароль
+        const togglePassword = document.getElementById('togglePassword');
+        const passwordInput = document.getElementById('loginPassword');
+        
+        togglePassword.addEventListener('click', function() {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            this.classList.toggle('bi-eye');
+            this.classList.toggle('bi-eye-slash');
+        });
+        
+        // Отправка формы входа
+        const loginForm = document.getElementById('loginForm');
+        loginForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (!this.checkValidity()) {
+                e.stopPropagation();
+                this.classList.add('was-validated');
+                return;
+            }
+            
+            const submitBtn = document.getElementById('loginSubmitBtn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Вход...';
+            
+            setTimeout(() => {
+                const email = document.getElementById('loginEmail').value;
+                const userName = email.split('@')[0];
+                
+                document.getElementById('userName').textContent = userName.charAt(0).toUpperCase() + userName.slice(1);
+                loginForm.style.display = 'none';
+                document.getElementById('loginSuccess').classList.add('show');
+                
+                showToast('Вы успешно вошли в систему!');
+                
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = 'Войти';
+            }, 1000);
+        });
+        
+        function logout() {
+            loginForm.reset();
+            loginForm.classList.remove('was-validated');
+            loginForm.style.display = 'block';
+            document.getElementById('loginSuccess').classList.remove('show');
+            showToast('Вы вышли из системы');
+        }
+        
+        // ============================================
+        // ВОССТАНОВЛЕНИЕ ПАРОЛЯ
+        // ============================================
+        
+        const forgotPasswordForm = document.getElementById('forgotPasswordForm');
+        forgotPasswordForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (!this.checkValidity()) {
+                e.stopPropagation();
+                this.classList.add('was-validated');
+                return;
+            }
+            
+            const submitBtn = document.getElementById('forgotSubmitBtn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Отправка...';
+            
+            setTimeout(() => {
+                forgotPasswordForm.style.display = 'none';
+                document.getElementById('forgotSuccess').classList.add('show');
+                
+                setTimeout(() => {
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('forgotPasswordModal'));
+                    modal.hide();
+                    forgotPasswordForm.reset();
+                    forgotPasswordForm.classList.remove('was-validated');
+                    forgotPasswordForm.style.display = 'block';
+                    document.getElementById('forgotSuccess').classList.remove('show');
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = 'Восстановить пароль';
+                }, 3000);
+            }, 1000);
+        });
+        
+        // ============================================
+        // ФОРМА ОБРАТНОЙ СВЯЗИ
+        // ============================================
+        
+        // Счетчик символов
+        const contactMessage = document.getElementById('contactMessage');
+        const charCount = document.getElementById('charCount');
+        
+        contactMessage.addEventListener('input', function() {
+            const length = this.value.length;
+            charCount.textContent = length;
+            
+            if (length > 500) {
+                this.value = this.value.substring(0, 500);
+                charCount.textContent = 500;
+            }
+        });
+        
+        // Отправка формы обратной связи
+        const contactForm = document.getElementById('contactForm');
+        contactForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const message = contactMessage.value;
+            if (message.length < 10) {
+                contactMessage.classList.add('is-invalid');
+                return;
+            }
+            
+            if (!this.checkValidity()) {
+                e.stopPropagation();
+                this.classList.add('was-validated');
+                return;
+            }
+            
+            const submitBtn = document.getElementById('contactSubmitBtn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Отправка...';
+            
+            setTimeout(() => {
+                const ticketNumber = Math.floor(1000 + Math.random() * 9000);
+                showToast('Сообщение отправлено! Номер обращения: #' + ticketNumber);
+                
+                contactForm.reset();
+                contactForm.classList.remove('was-validated');
+                charCount.textContent = '0';
+                
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="bi bi-send me-2"></i>Отправить сообщение';
+            }, 1000);
+        });
+        
+        // ============================================
+        // TOAST УВЕДОМЛЕНИЯ
+        // ============================================
+        
+        function showToast(message) {
+            document.getElementById('toastMessage').textContent = message;
+            const toastEl = document.getElementById('successToast');
+            const toast = new bootstrap.Toast(toastEl);
+            toast.show();
+        }
+        
+        // ============================================
+        // ПЛАВНАЯ ПРОКРУТКА
+        // ============================================
+        
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                const href = this.getAttribute('href');
+                if (href !== '#') {
+                    e.preventDefault();
+                    const target = document.querySelector(href);
+                    if (target) {
+                        target.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
